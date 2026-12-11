@@ -12,7 +12,7 @@ import ImageIO
 import UniformTypeIdentifiers
 
 enum P2AFeedback {
-    static let sdkVersion = "0.1.1"
+    static let sdkVersion = "0.1.2"
 
     /// 「macOS 27.2.1」：不用 operatingSystemVersionString（那是「Version 27.2.1 (Build 26B131)」）
     static var osDescription: String {
@@ -232,9 +232,9 @@ private enum S {
 }
 
 private let appNames: [String: String] = [
-    "100bot": "百工 100bot", "100shot": "百截 100shot", "ppdesk": "PP远程 ppdesk", "100pass": "百密 100pass",
-    "100mail": "百邮 100mail", "localblock": "LocalBlock", "100night": "百夜 100night",
-    "quickswitch": "开关栏 QuickSwitch", "weblink-launcher": "网页快开 weblink-launcher",
+    "100bot": "100bot 百工", "100shot": "100shot 百截", "ppdesk": "PPDesk PP远程", "100pass": "100Pass 百密",
+    "100mail": "100mail 百邮", "localblock": "LocalBlock 本地拦截", "100night": "100night 百夜",
+    "quickswitch": "QuickSwitch 开关栏", "weblink-launcher": "WebLink 网页快开",
 ]
 
 // MARK: - 窗口
