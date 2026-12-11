@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>p2a-feedback 演示</title>
+<style>
+  body{font:14px/1.6 -apple-system,"PingFang SC","Hiragino Sans",sans-serif;margin:40px;color:#1f2328;background:#f6f7f9}
+  h1{font-size:18px}
+  button{font:inherit;padding:6px 14px;margin:4px 6px 4px 0;border:1px solid #c9ced6;border-radius:8px;background:#fff;cursor:pointer}
+  pre{background:#fff;border:1px solid #d5d9df;border-radius:8px;padding:12px;white-space:pre-wrap;min-height:60px}
+  code{background:#eceff3;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>p2a-feedback 演示页</h1>
+<p>点按钮打开反馈弹窗。URL 参数（用于自动化测试）：<code>?open=1&amp;lang=zh|en|ja&amp;theme=auto|light|dark&amp;endpoint=地址1,地址2</code></p>
+<div>
+  <button data-lang="zh">打开（中文）</button>
+  <button data-lang="en">Open (English)</button>
+  <button data-lang="ja">開く（日本語）</button>
+  <button id="dark">深色</button>
+  <button id="light">浅色</button>
+  <button id="auto">跟随系统</button>
+</div>
+<div><button id="send">只发送（不出界面）</button></div>
+<pre id="log">就绪</pre>
+<script type="module">
+  import P2AFeedback from '../js/p2a-feedback.js';
+
+  const params = new URLSearchParams(location.search);
+  const log = (msg) => { document.getElementById('log').textContent = String(msg); };
+  let theme = params.get('theme') || 'auto';
+  const endpoint = params.get('endpoint');
+  const endpointOpt = endpoint ? endpoint.split(',') : undefined;
+
+  const openWith = (lang) => P2AFeedback.open({
+    app: '100shot',
+    version: '1.0.0',
+    lang,
+    theme,
+    endpoint: endpointOpt,
+    contact: undefined,
+    extra: { 页面: location.pathname, 测试: 'demo' },
+    onSuccess: (res) => log(`成功：${JSON.stringify(res)}`),
+    onClose: () => log('弹窗已关闭'),
+  });
+
+  document.querySelectorAll('button[data-lang]').forEach((b) => b.addEventListener('click', () => openWith(b.dataset.lang)));
+  document.getElementById('dark').addEventListener('click', () => { theme = 'dark'; log('主题：深色'); });
+  document.getElementById('light').addEventListener('click', () => { theme = 'light'; log('主题：浅色'); });
+  document.getElementById('auto').addEventListener('click', () => { theme = 'auto'; log('主题：跟随系统'); });
+  document.getElementById('send').addEventListener('click', async () => {
+    try {
+      const res = await P2AFeedback.send({ app: '100shot', version: '1.0.0', text: '只发送测试：按钮无反应', lang: 'zh' }, { endpoint: endpointOpt });
+      log(`成功：${JSON.stringify(res)}`);
+    } catch (e) {
+      log(`失败：${e.code || ''} ${e.message}`);
+    }
+  });
+
+  if (params.get('open') === '1') openWith(params.get('lang') || undefined);
+</script>
+</body>
+</html>
