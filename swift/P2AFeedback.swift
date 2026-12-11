@@ -12,7 +12,13 @@ import ImageIO
 import UniformTypeIdentifiers
 
 enum P2AFeedback {
-    static let sdkVersion = "0.1.0"
+    static let sdkVersion = "0.1.1"
+
+    /// 「macOS 27.2.1」：不用 operatingSystemVersionString（那是「Version 27.2.1 (Build 26B131)」）
+    static var osDescription: String {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return v.patchVersion > 0 ? "macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)" : "macOS \(v.majorVersion).\(v.minorVersion)"
+    }
     static let endpoints = ["https://prompt2app.cn/api/app-feedback", "https://prompt2app.dev/api/app-feedback"]
 
     static let maxTextLength = 2000
@@ -51,7 +57,7 @@ enum P2AFeedback {
             "app": app,
             "version": String(version.prefix(100)),
             "platform": "macos",
-            "os": String(ProcessInfo.processInfo.operatingSystemVersionString.prefix(maxOSLength)),
+            "os": String(P2AFeedback.osDescription.prefix(maxOSLength)),
             "lang": lang.rawValue,
             "text": trimmed,
             "contact": String(contact.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxContactLength)),
@@ -328,7 +334,7 @@ private final class FeedbackWindowController: NSObject, NSWindowDelegate, NSText
         fullWidth(titleLabel)
 
         let appName = appNames[app] ?? app
-        let osString = String(ProcessInfo.processInfo.operatingSystemVersionString.prefix(P2AFeedback.maxOSLength))
+        let osString = String(P2AFeedback.osDescription.prefix(P2AFeedback.maxOSLength))
         let meta = [[appName, version].filter { !$0.isEmpty }.joined(separator: " "), osString]
             .filter { !$0.isEmpty }.joined(separator: " · ")
         let metaLabel = label(meta, size: 12, color: .secondaryLabelColor)
